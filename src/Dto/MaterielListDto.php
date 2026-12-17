@@ -4,7 +4,6 @@ namespace App\Dto;
 
 use App\Entity\Materiel;
 
-// Données affichées dans une liste de matériels
 final readonly class MaterielListDto
 {
     public function __construct(

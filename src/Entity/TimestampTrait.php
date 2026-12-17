@@ -4,7 +4,6 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-// Dates de création et de modification remplies automatiquement par Doctrine
 trait TimestampTrait
 {
     #[ORM\Column]
