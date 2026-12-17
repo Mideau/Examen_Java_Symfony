@@ -2,12 +2,16 @@
 
 namespace App\Entity;
 
+use App\Enum\StatutReservation;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 class Reservation
 {
+    use TimestampTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -25,9 +29,8 @@ class Reservation
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $dateFin = null;
 
-    // en_attente, confirmee ou rendue
-    #[ORM\Column(length: 20)]
-    private ?string $statut = null;
+    #[ORM\Column(length: 20, enumType: StatutReservation::class)]
+    private ?StatutReservation $statut = null;
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]
     #[ORM\JoinColumn(nullable: false)]
@@ -51,8 +54,8 @@ class Reservation
     public function getDateFin(): ?\DateTimeImmutable { return $this->dateFin; }
     public function setDateFin(\DateTimeImmutable $dateFin): static { $this->dateFin = $dateFin; return $this; }
 
-    public function getStatut(): ?string { return $this->statut; }
-    public function setStatut(string $statut): static { $this->statut = $statut; return $this; }
+    public function getStatut(): ?StatutReservation { return $this->statut; }
+    public function setStatut(StatutReservation $statut): static { $this->statut = $statut; return $this; }
 
     public function getClient(): ?Client { return $this->client; }
     public function setClient(Client $client): static { $this->client = $client; return $this; }

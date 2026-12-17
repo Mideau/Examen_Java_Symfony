@@ -5,6 +5,9 @@ namespace App\DataFixtures;
 use App\Entity\Client;
 use App\Entity\Materiel;
 use App\Entity\Reservation;
+use App\Entity\Stock;
+use App\Enum\StatutReservation;
+use App\Enum\TypeMateriel;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
@@ -12,10 +15,14 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        // Quantités en stock non données par l'énoncé : valeurs d'exemple
+        $stocks = ['Chaise' => 300, 'Bâche' => 10, 'Sono' => 5];
+
         $materiels = [];
-        foreach (['Chaise', 'Bâche', 'Sono'] as $nom) {
-            $materiels[$nom] = (new Materiel())->setNom($nom);
-            $manager->persist($materiels[$nom]);
+        foreach ($stocks as $type => $quantite) {
+            $materiels[$type] = (new Materiel())->setType(TypeMateriel::from($type));
+            $manager->persist($materiels[$type]);
+            $manager->persist((new Stock())->setMateriel($materiels[$type])->setQuantite($quantite));
         }
 
         $lignes = [
@@ -37,7 +44,7 @@ class AppFixtures extends Fixture
                 ->setQuantite($quantite)
                 ->setDateDebut(new \DateTimeImmutable($du))
                 ->setDateFin(new \DateTimeImmutable($au))
-                ->setStatut($statut));
+                ->setStatut(StatutReservation::from($statut)));
         }
 
         $manager->flush();
