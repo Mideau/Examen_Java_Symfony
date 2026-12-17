@@ -2,18 +2,16 @@
 
 namespace App\Dto;
 
-use App\Entity\Materiel;
-
 final readonly class MaterielListDto
 {
     public function __construct(
-        public int $id,
-        public string $type,
-        public int $stock,
+        public string $reference,
+        public string $client,
+        public string $telephone,
+        public string $materiel,
+        public int $quantite,
+        public string $du,
+        public string $au,
+        public string $statut,
     ) {}
-
-    public static function fromEntity(Materiel $materiel): self
-    {
-        return new self($materiel->getId(), $materiel->getType()->value, $materiel->getStock()?->getQuantite() ?? 0);
-    }
 }
