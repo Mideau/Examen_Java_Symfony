@@ -8,11 +8,14 @@ use App\Entity\Reservation;
 use App\Entity\Stock;
 use App\Enum\StatutReservation;
 use App\Enum\TypeMateriel;
+use App\Services\ReferenceService;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(private ReferenceService $referenceService) {}
+
     public function load(ObjectManager $manager): void
     {
         // Quantités en stock non données par l'énoncé : valeurs d'exemple
@@ -26,19 +29,19 @@ class AppFixtures extends Fixture
         }
 
         $lignes = [
-            ['SB-001', 'Awa Ndiaye',  '771112233', 'Chaise', 150, '2027-01-09', '2027-01-10', 'en_attente'],
-            ['SB-002', 'Modou Fall',  '762223344', 'Bâche',    2, '2027-01-15', '2027-01-18', 'en_attente'],
-            ['SB-003', 'Fatou Sarr',  '783334455', 'Sono',     1, '2027-02-01', '2027-02-01', 'confirmee'],
-            ['SB-004', 'Cheikh Ba',   '704445566', 'Chaise',  80, '2027-01-10', '2027-01-14', 'confirmee'],
-            ['SB-005', 'Khady Gueye', '775556677', 'Chaise',  40, '2027-03-01', '2027-03-04', 'rendue'],
+            ['Awa Ndiaye',  '771112233', 'Chaise', 150, '2027-01-09', '2027-01-10', 'en_attente'],
+            ['Modou Fall',  '762223344', 'Bâche',    2, '2027-01-15', '2027-01-18', 'en_attente'],
+            ['Fatou Sarr',  '783334455', 'Sono',     1, '2027-02-01', '2027-02-01', 'confirmee'],
+            ['Cheikh Ba',   '704445566', 'Chaise',  80, '2027-01-10', '2027-01-14', 'confirmee'],
+            ['Khady Gueye', '775556677', 'Chaise',  40, '2027-03-01', '2027-03-04', 'rendue'],
         ];
 
-        foreach ($lignes as [$ref, $nom, $tel, $materiel, $quantite, $du, $au, $statut]) {
+        foreach ($lignes as $i => [$nom, $tel, $materiel, $quantite, $du, $au, $statut]) {
             $client = (new Client())->setNom($nom)->setTelephone($tel);
             $manager->persist($client);
 
             $manager->persist((new Reservation())
-                ->setReference($ref)
+                ->setReference($this->referenceService->generate($i + 1))
                 ->setClient($client)
                 ->setMateriel($materiels[$materiel])
                 ->setQuantite($quantite)
